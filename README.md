@@ -14,7 +14,7 @@ A few of the projects you'll find on the site:
 - **CanonTrails** — The right order to play any video game series, including DLC and spin-offs, with time-to-finish estimates.
 - **This portfolio** — The site itself, hand-built and designed from scratch.
 - **Animaruni** — Track the anime you watch, get recommendations from your own library, and find out what that opening song is called.
-- **Runnertic** — 100 hand-picked running courses in 41 countries, in English or Korean, for finding a course and the places along it and recording runs, built with a small team.
+- **Runnertic** — 100 hand-picked running courses in 41 countries, in English or Korean, for finding a course and the places along it and recording runs.
 - **BestScreenTester** — A free set of browser-based tools to test your screen for dead pixels, color accuracy, motion, and more. No sign-up needed.
 - **MaxCandela** — A Mac menu-bar toolbox: 27 utilities behind one icon, 14 free, with a Pro tier that includes a brightness boost for MacBook Pro XDR displays.
 - **Honest MRR** — Revenue analytics for SaaS founders: connect Stripe, Paddle, RevenueCat, and six more providers for MRR, churn, and LTV, where every MRR movement opens to the provider's own record.

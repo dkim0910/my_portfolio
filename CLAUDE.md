@@ -36,8 +36,9 @@ Main page (`index.html`) is one page, top to bottom. `donate.html` is a standalo
    table bar has **Open all / Close all** (expands every visible row) and **Open all N in tabs** (opens each visible
    row's first link; skips the portfolio's own row; browsers allow one tab per click unless pop-ups are allowed, and
    the page says so in `[data-bulk-note]`). Rows are in **creation order, oldest first**: Geesly, BookList4U, NELA,
-   CanonTrails, nelera.net, Animaruni, Runnertic (the one **team** project — `team` badge, and its JSON-LD uses
-   `contributor`, not `author`), BestScreenTester, MaxCandela, Honest MRR. On desktop the first row starts open.
+   CanonTrails, nelera.net, Animaruni, Runnertic, BestScreenTester, MaxCandela, Honest MRR. All ten are presented
+   as Daniel's own — no `team` badge or "built with a team" wording (removed 2026-11-30 at his request). On desktop
+   the first row starts open.
 4. **Architecture** (`#architecture`) — an inline SVG ("How it's wired": GitHub → GitHub Actions → self-hosted
    Docker + Postgres / GitHub Pages; Firebase · Google Cloud; Solana; native macOS; Cloudflare; the four stores; and a
    dashed **Amazon Web Services · coming soon** box). Under 1080px the SVG is swapped for stacked `.lane` cards, which
@@ -52,8 +53,7 @@ Palette and type live in `:root` in `style.css` — edit the variables, don't ha
 
 - Surfaces: `--bg #0b0c0e`, `--bg-2`, `--panel #111316`, `--panel-2`, `--hover`; lines `--line`, `--line-2`, `--line-3`
 - Text: `--text #e8eaed`, `--text-2`, `--muted #8d949e`, `--dim #636a74`
-- Status colors, used sparingly: `--green` (reachable / open to work), `--amber` (no response, `team` badge,
-  "coming soon"), `--violet` (on-chain); `--link` for focus rings
+- Status colors, used sparingly: `--green` (reachable / open to work), `--amber` (no response, "coming soon"), `--violet` (on-chain); `--link` for focus rings
 - Type: Inter (`--sans`) for prose, JetBrains Mono (`--mono`) for labels and data, both from Google Fonts
 
 Hairline borders and flat panels (`.panel`). Primary buttons are light (`.btn-primary`), the rest outlined (`.btn`,

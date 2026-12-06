@@ -30,7 +30,7 @@ Main page (`index.html`) is one page, top to bottom. `donate.html` is a standalo
    scrollspy, and a live `N/9 domains reachable` counter (hidden under 760px).
 2. **Overview** (`#overview`) — headline, lede, Resume / Copy email / LinkedIn buttons, the **availability panel**
    (roles, authorization, location, languages, education — keep in agreement with the resume), and a 5-stat row
-   (10 projects, 4 self-hosted, 3 store apps, 17,000+ Geesly downloads, live domains count).
+   (10 projects, 5 self-hosted, 3 store apps, 17,000+ Geesly downloads, live domains count).
 3. **Services** (`#services`) — filter chips (All / Self-hosted / Static / Firebase / App stores / On-chain, driven by
    `data-filter` and each row's `data-tags`), the live-check status + Re-check button, and the services table. The
    table bar has **Open all / Close all** (expands every visible row) and **Open all N in tabs** (opens each visible
@@ -40,8 +40,10 @@ Main page (`index.html`) is one page, top to bottom. `donate.html` is a standalo
    as Daniel's own — no `team` badge or "built with a team" wording (removed 2026-11-30 at his request). On desktop
    the first row starts open.
 4. **Architecture** (`#architecture`) — an inline SVG ("How it's wired": GitHub → GitHub Actions → self-hosted
-   Docker + Postgres / GitHub Pages; Firebase · Google Cloud; Solana; native macOS; Cloudflare; the four stores; and a
-   dashed **Amazon Web Services · coming soon** box). Under 1080px the SVG is swapped for stacked `.lane` cards, which
+   Docker / GitHub Pages; Firebase · Google Cloud; Solana; native macOS; Cloudflare; the four stores; and a
+   dashed **Amazon Web Services · coming soon** box). The self-hosted group has five apps: four on Postgres, plus
+   Runnertic, whose site moved to the home server on 2026-12-01 while its database and login stay on Firebase — so it
+   also appears, without a status dot, in the Firebase group. Cloudflare proxies all five. Under 1080px the SVG is swapped for stacked `.lane` cards, which
    must carry the same content. The service dots (`data-dot`) reuse the live checks.
 5. **Runbook** (`#runbook`) — five numbered habits, each tied to a real project; the Supreme Court security-officer
    card; the tool inventory.

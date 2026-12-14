@@ -89,9 +89,10 @@ Keep these in sync or the markup starts lying to Google:
 1. The feature row in `index.html`
 2. The `ItemList` → `itemListElement` array in the `index.html` JSON-LD
 3. The `images` array for `/` in `scripts/build-sitemap.mjs`
-4. Commit, then `npm run seo:sitemap && npm run seo:indexnow`
+4. `npm run check` — the same checks the deploy runs; it fails on any count or list that disagrees
+5. Commit, then `npm run seo:sitemap && npm run seo:indexnow`
 
-`<lastmod>` is no longer hand-written — step 4 derives it from git. The dates were accurate
+`<lastmod>` is no longer hand-written — step 5 derives it from git. The dates were accurate
 when written, which is the point of automating them before they stopped being: a lastmod that
 contradicts the `Last-Modified` header gets the signal discarded site-wide, not just ignored.
 
@@ -111,7 +112,7 @@ during load.
 
 - **No analytics.** Deliberate (TODO #8). Search Console covers search traffic.
 - ~~No resume PDF.~~ Done (TODO #2): `Daniel_Kim_Resume.pdf` is at the repo root, deployed,
-  and linked from the hero, About, and contact sections.
+  and linked from the header, hero, contact section and footer.
 - **Backlinks are the actual bottleneck.** Nothing on-page fixes a site with no inbound
   links. Linking here from your GitHub profile README and your LinkedIn "Website" field
   is the cheapest fix.

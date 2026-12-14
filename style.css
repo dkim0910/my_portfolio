@@ -3,7 +3,7 @@
 :root{
   --bg:#0b0c0e; --bg-2:#0e1013; --panel:#111316; --panel-2:#16191d; --hover:#15181c;
   --line:#22262c; --line-2:#2d323a; --line-3:#3b414a;
-  --text:#e8eaed; --text-2:#c4c8cf; --muted:#8d949e; --dim:#636a74;
+  --text:#e8eaed; --text-2:#c4c8cf; --muted:#8d949e; --dim:#7c838d;
   --green:#3ecf8e; --green-bg:rgba(62,207,142,.12);
   --amber:#f0b24a; --amber-bg:rgba(240,178,74,.12);
   --violet:#a99bff; --link:#9ec1ff;
@@ -144,6 +144,9 @@ h2{font-size:32px;letter-spacing:-.028em;font-weight:600;margin:0 0 10px;line-he
 
 .detail{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:36px;padding:8px 20px 28px 90px;background:var(--hover);animation:reveal .22s ease}
 .detail[hidden]{display:none}
+/* Where supported, closed rows are hidden="until-found" (set by script.js) so find-in-page and
+   #:~:text= links can open them. The browser hides the contents; collapse the box itself. */
+.detail[hidden="until-found"]{display:block;padding:0;animation:none}
 @keyframes reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .shot{margin:0;border-radius:10px;border:1px solid var(--line-2);overflow:hidden;background:#000;box-shadow:0 24px 50px -24px rgba(0,0,0,.8);align-self:start}
 .shot img{display:block;width:100%;height:auto}
@@ -186,6 +189,13 @@ h2{font-size:32px;letter-spacing:-.028em;font-weight:600;margin:0 0 10px;line-he
 .sdot.fail{fill:var(--amber)}
 .sdot.checking{animation:pulse 1.1s ease-in-out infinite}
 .dia-svg{fill:var(--violet)}
+/* Release-channel boxes link to the stores. Focus shows on the box's own border, not a page outline. */
+.arch a.lnk{cursor:pointer}
+.arch a.lnk .n{transition:fill .15s,stroke .15s}
+.arch a.lnk:hover .n{fill:#1a1d22;stroke:var(--line-3)}
+.arch a.lnk:hover .t-sub{fill:var(--text-2)}
+.arch a.lnk:focus-visible{outline:none}
+.arch a.lnk:focus-visible .n{stroke:var(--link);stroke-width:2}
 .flow-dot{fill:var(--green)}
 .legend{position:relative;display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font:12px var(--mono);color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:9px}
@@ -246,6 +256,8 @@ h2{font-size:32px;letter-spacing:-.028em;font-weight:600;margin:0 0 10px;line-he
   .lane-h span{font:12px var(--mono);color:var(--muted)}
   .lane-via{margin:0 0 14px;font:12px/1.6 var(--mono);color:var(--dim)}
   .lane-via b{color:var(--text-2);font-weight:500}
+  .lane-via a{color:var(--text-2);text-decoration:underline;text-decoration-color:var(--line-3);text-underline-offset:3px}
+  .lane-via a:hover{color:var(--text)}
   .nodes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
   .nodes li{display:flex;align-items:center;gap:10px;background:var(--bg-2);border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;font-size:14px;font-weight:500;min-width:0}
   .nodes li small{margin-left:auto;font:11px var(--mono);color:var(--muted);font-weight:400;text-align:right}

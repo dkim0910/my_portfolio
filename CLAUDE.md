@@ -38,9 +38,12 @@ Main page (`index.html`) is one page, top to bottom. `donate.html` is a standalo
    the page says so in `[data-bulk-note]`). Rows are in **creation order, oldest first**: Geesly, BookList4U, NELA,
    CanonTrails, nelera.net, Animaruni, Runnertic, BestScreenTester, MaxCandela, Honest MRR. All ten are presented
    as Daniel's own — no `team` badge or "built with a team" wording (removed 2026-11-30 at his request). On desktop
-   the first row starts open.
+   the first row starts open. Each row's `id` equals its `data-id`, so `nelera.net/#honestmrr` opens and scrolls to
+   that row (switching the filter back to All if needed), and opening a row puts its id in the address bar to copy.
+   Closed rows are `hidden="until-found"` where the browser supports it, so find-in-page and `#:~:text=` links reach
+   them. Without JavaScript, a `<noscript>` style in the head shows every row's details and hides the controls.
 4. **Architecture** (`#architecture`) — an inline SVG ("How it's wired": GitHub → GitHub Actions → self-hosted
-   Docker / GitHub Pages; Firebase · Google Cloud; Solana; native macOS; Cloudflare; the four stores; and a
+   Docker / GitHub Pages; Firebase · Google Cloud; Solana; native macOS; Cloudflare; the three stores; and a
    dashed **Amazon Web Services · coming soon** box). The self-hosted group has five apps: four on Postgres, plus
    Runnertic, whose site moved to the home server on 2026-12-01 while its database and login stay on Firebase — so it
    also appears, without a status dot, in the Firebase group. Cloudflare proxies all five. Under 1080px the SVG is swapped for stacked `.lane` cards, which
@@ -54,7 +57,8 @@ Main page (`index.html`) is one page, top to bottom. `donate.html` is a standalo
 Palette and type live in `:root` in `style.css` — edit the variables, don't hardcode colors:
 
 - Surfaces: `--bg #0b0c0e`, `--bg-2`, `--panel #111316`, `--panel-2`, `--hover`; lines `--line`, `--line-2`, `--line-3`
-- Text: `--text #e8eaed`, `--text-2`, `--muted #8d949e`, `--dim #636a74`
+- Text: `--text #e8eaed`, `--text-2`, `--muted #8d949e`, `--dim #7c838d` (raised from `#636a74` on 2026-12-14: it
+  carries 11–12.5px labels, and must stay at or above 4.5:1 against every surface, `--hover` included)
 - Status colors, used sparingly: `--green` (reachable / open to work), `--amber` (no response, "coming soon"), `--violet` (on-chain); `--link` for focus rings
 - Type: Inter (`--sans`) for prose, JetBrains Mono (`--mono`) for labels and data, both from Google Fonts
 
@@ -93,13 +97,19 @@ Webmaster Tools, so no verification meta tag is needed in the head.
 `data-id`, `data-domain` unless it has no website, and `data-tags` for the filters), the architecture SVG **and** the
 matching `.lane` card, the filter-chip counts, the counts in the lede / stats / `10 services` badge / `ItemList`, the
 JSON-LD `itemListElement` array, the `images` array in `scripts/build-sitemap.mjs`, then
-`npm run seo:sitemap && npm run seo:indexnow` (commit first — see above).
+`npm run check`, then `npm run seo:sitemap && npm run seo:indexnow` (commit first — see above).
+
+`npm run check` (`scripts/check-site.mjs`, zero dependencies) is the deploy gate: `deploy.yml` runs it before
+uploading, and a failure stops the deploy. It checks local links and `#` anchors, ARIA id references, duplicate ids,
+the head contract above, JSON-LD (parses, expected types, `ItemList` count and order against the rows), every count
+that must agree (badge, stat, table count, filter chips, `–/N` live counters), screenshot `width`/`height` against
+the real WebP size, the og-image size against its meta, favicon sizes, sitemap entries, the IndexNow key file, and
+that the email never appears in the HTML. Nothing over the network, so a slow third-party site can't block a deploy.
 
 `.github/workflows/deploy.yml` strips dev-only files (`CLAUDE.md`, `README.md`, `SEO.md`,
 `package*.json`, `scripts/`, `image.png`, `images/originals/`, plus `.claude`, `.github` and
 `node_modules`) before uploading — GitHub Pages otherwise serves the entire repo. `robots.txt`
-disallows the docs, `package*.json`, `scripts/` and `image.png` too as a backstop (it has no
-rule for `images/originals/`).
+disallows the docs, `package*.json`, `scripts/`, `image.png` and `images/originals/` too as a backstop.
 
 Console setup steps that need Daniel's login live in `SEO.md`.
 
@@ -110,20 +120,36 @@ Console setup steps that need Daniel's login live in `SEO.md`.
 - **Project rows are static HTML**, not rendered by JS, so crawlers and no-JS visitors see every project.
   `script.js` only adds behaviour (expand/collapse, filters, bulk buttons, live checks, scrollspy) and returns early
   on pages without `#svc-list`.
-- **Live checks** are one `fetch(..., {mode: 'no-cors'})` per row with a `data-domain`, from the visitor's browser,
-  labelled as such. Never show uptime %, request counts, or any number that isn't measured on the spot.
+- **Live checks** run once per page load (and on Re-check) for each row with a `data-domain`, from the visitor's
+  browser, labelled as such. Never show uptime %, request counts, or any number that isn't measured on the spot.
+  - Rows with `data-health` (the five self-hosted apps) fetch `https://<domain><data-health>` with CORS and read the
+    status: 200 → "Healthy · N ms", any other status → "Unhealthy", no readable answer → "No response". Paths:
+    `/api/healthz` on BookList4U, CanonTrails, Animaruni and Honest MRR; `/api/health` on Runnertic (its
+    `/api/health/ready` is the container healthcheck and never touches Firestore). Each endpoint runs a trivial
+    database query (Firestore read for Runnertic) with a timeout, memoizes the result for 10–30 s, and sends
+    `Access-Control-Allow-Origin: *` on both 200 and 503. Fetch the apex domain over https: Cloudflare's
+    www/http redirects carry no CORS header.
+  - Why not `no-cors` for these: an opaque `no-cors` fetch resolves on any HTTP response, and all five sit behind
+    Cloudflare, which still answers (with an error page) when the home server is down. That error page has no CORS
+    header, so the CORS fetch rejects and the dot goes amber, as it should.
+  - The other rows (GitHub Pages hosts, no server of Daniel's behind them) keep `fetch(..., {mode: 'no-cors'})`:
+    any answer means reachable.
+  - **Deploy order:** an app's health endpoint must be live before its row gets `data-health`, or the row shows
+    "No response" (the 404 has no CORS header). Added 2026-12-14; the five endpoints were built the same day.
 - **Screenshots** are served as 1200px WebP from `images/` (row thumbnails and the expanded detail). Full-resolution
   PNG sources (3456×1920) live in `images/originals/` and are stripped at deploy — rebuild with
   `cwebp -q 82 -resize 1200 0 -m 6 images/originals/NAME.png -o images/NAME.webp`, then update the `<img>`
   `width`/`height` to the WebP's real size. `my_website_image` and `og-image.jpg` show this site, so re-capture
   them after a visible redesign.
+- **ONE store is closed** (2026-12-14): Runnertic's Android release is on Google Play (`com.runnertic.app`). Don't
+  add ONE store back.
 - **Created** dates in the table are **creation** dates, not last-updated: they come from the first commit in each
   project's repo under `~/Codes` (NELA has no repo — its date is the Raydium pool creation, 2026-03-10, on-chain;
   Honest MRR shows its launch month, October 2026 — live on honestmrr.com 2026-10-07 — at Daniel's request, though
   its first commit is July 2026). Don't hand-edit them to "look recent".
 - **Highlights** (the table's second column) are one short real number or fact per project. Blurbs in the expanded
   row are two or three sentences that open with a concrete number where one exists. Each detail ends in `.d-links`:
-  the site link first (primary), then store links (App Store, Google Play, ONE store, Mac App Store) and "Source on
+  the site link first (primary), then store links (App Store, Google Play, Mac App Store) and "Source on
   GitHub" only for repos that are public (currently `bestscreentester`, `maxcandela`, `my_portfolio`).
 - **Donate icons** are self-hosted in `images/donate/` — don't hotlink third-party CDNs.
 - **Email** is assembled in `script.js` (`[data-email-text]`, `[data-contact="email"]` with copy-to-clipboard) to keep
@@ -148,7 +174,7 @@ If these change, update both the contact section and the footer.
 
 ### Must-have (before sharing with recruiters)
 1. [x] **PNG favicon** — `favicon-48/96/192.png` + `apple-touch-icon.png`, generated from `images/my_portfolio_logo.png`
-2. [x] **Resume / CV** — `Daniel_Kim_Resume.pdf` at the repo root, linked from the hero, About, and contact sections. It is a **web copy**: same wording as the private resume but with no phone number and `hello+contact@nelera.net` instead of the personal Gmail. Source and build command live in `~/Codes/resume/source/resume_web.html`; never drop the private PDF in here.
+2. [x] **Resume / CV** — `Daniel_Kim_Resume.pdf` at the repo root, linked from the header, hero, contact section and footer. It is a **web copy**: same wording as the private resume but with no phone number and `hello+contact@nelera.net` instead of the personal Gmail. Source and build command live in `~/Codes/resume/source/resume_web.html`; never drop the private PDF in here.
 3. [x] **Hero copy** — personalize tagline and description beyond the current placeholder
 4. [x] **Real screenshots** — all ten projects now have screenshots in `images/`
 5. [x] **Open Graph meta** — full OG + Twitter cards on all pages, using a 1200x630 `images/og-image.jpg`

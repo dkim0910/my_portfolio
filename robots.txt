@@ -13,5 +13,6 @@ Disallow: /scripts/
 Disallow: /package.json
 Disallow: /package-lock.json
 Disallow: /image.png
+Disallow: /images/originals/
 
 Sitemap: https://nelera.net/sitemap.xml

@@ -30,21 +30,43 @@
   var rows = [].slice.call(list.querySelectorAll('.svc'));
 
   /* ---------------- rows: expand / collapse ---------------- */
+  // Closed rows use hidden="until-found" where the browser supports it, so find-in-page
+  // and #:~:text= links can still reach a closed row's text; the browser opens the row
+  // itself and fires 'beforematch', which keeps aria-expanded in step.
+  var untilFound = 'onbeforematch' in document.body;
   function rowBtn(row) { return row.querySelector('.svc-row'); }
+  function rowDetail(row) { return document.getElementById(rowBtn(row).getAttribute('aria-controls')); }
   function isOpen(row) { return rowBtn(row).getAttribute('aria-expanded') === 'true'; }
   function setRow(row, open) {
-    var btn = rowBtn(row);
-    btn.setAttribute('aria-expanded', String(open));
-    document.getElementById(btn.getAttribute('aria-controls')).hidden = !open;
+    var detail = rowDetail(row);
+    rowBtn(row).setAttribute('aria-expanded', String(open));
+    if (open) detail.removeAttribute('hidden');
+    else if (untilFound) detail.setAttribute('hidden', 'until-found');
+    else detail.hidden = true;
+  }
+  rows.forEach(function (row) {
+    setRow(row, false);
+    if (untilFound) rowDetail(row).addEventListener('beforematch', function () {
+      rowBtn(row).setAttribute('aria-expanded', 'true');
+      syncBulk();
+    });
+  });
+
+  // Each row has an id (#honestmrr), so a link can point at one project. Opening a row
+  // puts its id in the address bar, ready to copy; closing it takes the id back out.
+  function setHash(row, open) {
+    if (!window.history || !history.replaceState) return;
+    if (open) history.replaceState(null, '', '#' + row.id);
+    else if (location.hash === '#' + row.id) history.replaceState(null, '', location.pathname + location.search);
   }
   list.addEventListener('click', function (e) {
     var btn = e.target.closest('.svc-row');
     if (!btn) return;
-    setRow(btn.closest('.svc'), btn.getAttribute('aria-expanded') !== 'true');
+    var row = btn.closest('.svc'), open = !isOpen(row);
+    setRow(row, open);
+    setHash(row, open);
     syncBulk();
   });
-  // On desktop, open the first (oldest) project so the table shows what a row holds.
-  if (rows.length && window.matchMedia('(min-width: 881px)').matches) setRow(rows[0], true);
 
   /* ---------------- bulk actions: open all rows, open all sites in tabs ---------------- */
   var expandBtn = document.querySelector('[data-expand-all]');
@@ -101,36 +123,68 @@
       syncBulk();
     });
   });
-  syncBulk();
 
-  /* ---------------- live reachability, from the visitor's browser ---------------- */
-  // Every row with a data-domain gets one no-cors request. NELA (on-chain) has none.
+  /* ---------------- first open row: the linked project, else the oldest ---------------- */
+  function rowFromHash() {
+    var id = location.hash.slice(1);
+    return id ? rows.filter(function (r) { return r.id === id; })[0] : null;
+  }
+  function showRow(row) {
+    if (row.hidden) document.querySelector('.seg button[data-filter="all"]').click(); // filtered out: show all
+    setRow(row, true);
+    syncBulk();
+    row.scrollIntoView({ block: 'start' });
+  }
+  var linked = rowFromHash();
+  if (linked) showRow(linked);
+  // On desktop, open the first (oldest) project so the table shows what a row holds.
+  else if (rows.length && window.matchMedia('(min-width: 881px)').matches) setRow(rows[0], true);
+  syncBulk();
+  window.addEventListener('hashchange', function () { var r = rowFromHash(); if (r) showRow(r); });
+
+  /* ---------------- live status, from the visitor's browser ---------------- */
+  // Every row with a data-domain is checked once per page load; NELA (on-chain) has none.
+  // Rows with data-health (the self-hosted apps) ask the app's health endpoint, which answers
+  // with CORS headers, so the real status code is readable: 200 = healthy, anything else =
+  // unhealthy, and no readable answer = no response. That matters because those apps sit
+  // behind Cloudflare: when the server is down, Cloudflare still answers, with an error page
+  // that has no CORS header, so the request fails as it should. Rows without data-health are
+  // static hosts with no server of mine behind them; any answer there means reachable.
   var targets = rows.filter(function (r) { return r.dataset.domain; })
-    .map(function (r) { return { id: r.dataset.id, domain: r.dataset.domain }; });
+    .map(function (r) { return { id: r.dataset.id, domain: r.dataset.domain, health: r.dataset.health }; });
   var total = targets.length;
 
-  function setState(id, state, ms) {
-    document.querySelectorAll('[data-st="' + id + '"]').forEach(function (el) {
-      el.dataset.state = state;
-      el.querySelector('.dot').className = 'dot ' + state;
+  // state: 'ok' | 'unhealthy' | 'fail' | 'checking'. Unhealthy shares the amber 'fail' look.
+  function setState(s, state, ms) {
+    var look = state === 'unhealthy' ? 'fail' : state;
+    document.querySelectorAll('[data-st="' + s.id + '"]').forEach(function (el) {
+      el.dataset.state = look;
+      el.querySelector('.dot').className = 'dot ' + look;
       el.querySelector('.t').innerHTML =
-        state === 'ok' ? '<span class="long">Reachable · </span>' + ms + ' ms' :
+        state === 'ok' ? '<span class="long">' + (s.health ? 'Healthy' : 'Reachable') + ' · </span>' + ms + ' ms' :
+        state === 'unhealthy' ? 'Unhealthy' :
         state === 'fail' ? 'No response' : 'Checking…';
     });
-    document.querySelectorAll('[data-dot="' + id + '"]').forEach(function (el) {
-      if (el.tagName.toLowerCase() === 'circle') el.setAttribute('class', 'sdot ' + state);
-      else el.className = 'dot ' + state;
+    document.querySelectorAll('[data-dot="' + s.id + '"]').forEach(function (el) {
+      if (el.tagName.toLowerCase() === 'circle') el.setAttribute('class', 'sdot ' + look);
+      else el.className = 'dot ' + look;
     });
   }
 
   function probe(s) {
-    setState(s.id, 'checking');
+    setState(s, 'checking');
     var ctrl = 'AbortController' in window ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    var opts = { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctrl ? ctrl.signal : undefined };
     var t0 = performance.now();
-    return fetch('https://' + s.domain + '/', { mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctrl ? ctrl.signal : undefined })
-      .then(function () { setState(s.id, 'ok', Math.round(performance.now() - t0)); return true; })
-      .catch(function () { setState(s.id, 'fail'); return false; })
+    var req = s.health
+      ? fetch('https://' + s.domain + s.health, Object.assign({ mode: 'cors' }, opts))
+          .then(function (res) { return res.ok ? 'ok' : 'unhealthy'; })
+      : fetch('https://' + s.domain + '/', Object.assign({ mode: 'no-cors' }, opts))
+          .then(function () { return 'ok'; });
+    return req
+      .then(function (state) { setState(s, state, Math.round(performance.now() - t0)); return state === 'ok'; })
+      .catch(function () { setState(s, 'fail'); return false; })
       .finally(function () { clearTimeout(timer); });
   }
 
@@ -145,7 +199,7 @@
       document.querySelectorAll('[data-live-dot]').forEach(function (el) { el.className = 'dot ' + (ok === total ? 'ok' : 'fail'); });
       var t = new Date();
       var pad = function (n) { return String(n).padStart(2, '0'); };
-      at.innerHTML = '<b>' + ok + ' of ' + total + '</b> reachable · checked from your browser at ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds());
+      at.innerHTML = '<b>' + ok + ' of ' + total + '</b> up · checked from your browser at ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ':' + pad(t.getSeconds());
     });
   }
   document.querySelector('[data-recheck]').addEventListener('click', runChecks);

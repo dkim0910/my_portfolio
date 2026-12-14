@@ -152,6 +152,11 @@ Console setup steps that need Daniel's login live in `SEO.md`.
   the site link first (primary), then store links (App Store, Google Play, Mac App Store) and "Source on
   GitHub" only for repos that are public (currently `bestscreentester`, `maxcandela`, `my_portfolio`).
 - **Donate icons** are self-hosted in `images/donate/` — don't hotlink third-party CDNs.
+- **`sw.js` is a kill switch, not a feature.** Before 2026-07-22 nelera.net was a GoDaddy Website Builder site whose
+  Workbox worker at `/sw.js` stayed installed in returning browsers, serving images cache-first (Runnertic's
+  screenshot was stuck at the 2026-11-21 version in Daniel's Chrome) and CSS/JS one deploy behind. GitHub Pages
+  answered 404, and a failed update keeps the old worker. `sw.js` clears the caches, unregisters itself and reloads.
+  No page registers it. Don't delete it, and don't add a real service worker at that path.
 - **Email** is assembled in `script.js` (`[data-email-text]`, `[data-contact="email"]` with copy-to-clipboard) to keep
   it away from scrapers, so it must not appear in the HTML or the JSON-LD.
 - Breakpoints: 1180px (Created column hides), 1080px (architecture SVG → lane cards), 980px (hero and grids stack),

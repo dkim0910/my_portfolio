@@ -169,7 +169,7 @@ Console setup steps that need Daniel's login live in `SEO.md`.
 
 - GitHub: https://github.com/dkim0910
 - LinkedIn: https://www.linkedin.com/in/daniel-kim-6991882b3/
-- Email: hello+contact@nelera.net
+- Email: contact@nelera.net
 - Portfolio: https://nelera.net
 - Projects: geesly.net, booklist4u.com, canontrails.com, animaruni.com, runnertic.com, bestscreentester.com, maxcandela.com, honestmrr.com, and NELA's Solana Explorer page (mint `4yrL8PiijG2SQr7PBTBLmq8A4SPihAHp38oCPb8WMNcJ`, pool `vByPHYrvrrhSomsYtiEPSv8bCdtMh1pas3V1fRzG46E`). DexScreener, GeckoTerminal and Birdeye 404 on it since sniper wallets dumped ~70% of supply on 2026-05-08 (LP burned, authorities revoked — not a rug); `Nelera_image.webp` is the March 2026 DexScreener chart, kept as a record.
 
@@ -179,7 +179,7 @@ If these change, update both the contact section and the footer.
 
 ### Must-have (before sharing with recruiters)
 1. [x] **PNG favicon** — `favicon-48/96/192.png` + `apple-touch-icon.png`, generated from `images/my_portfolio_logo.png`
-2. [x] **Resume / CV** — `Daniel_Kim_Resume.pdf` at the repo root, linked from the header, hero, contact section and footer. It is a **web copy**: same wording as the private resume but with no phone number and `hello+contact@nelera.net` instead of the personal Gmail. Source and build command live in `~/Codes/resume/source/resume_web.html`; never drop the private PDF in here.
+2. [x] **Resume / CV** — `Daniel_Kim_Resume.pdf` at the repo root, linked from the header, hero, contact section and footer. It is a **web copy**: same wording as the private resume but with no phone number and `contact@nelera.net` instead of the personal Gmail. Source and build command live in `~/Codes/resume/source/resume_web.html`; never drop the private PDF in here.
 3. [x] **Hero copy** — personalize tagline and description beyond the current placeholder
 4. [x] **Real screenshots** — all ten projects now have screenshots in `images/`
 5. [x] **Open Graph meta** — full OG + Twitter cards on all pages, using a 1200x630 `images/og-image.jpg`

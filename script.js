@@ -5,7 +5,7 @@
   'use strict';
 
   /* ---------------- email: assembled here, never in the HTML ---------------- */
-  var u = 'hello+contact', d = 'nelera.net', email = u + '@' + d;
+  var u = 'contact', d = 'nelera.net', email = u + '@' + d;
   document.querySelectorAll('[data-email-text]').forEach(function (el) { el.textContent = email; });
   document.querySelectorAll('[data-contact="email"]').forEach(function (el) {
     var label = el.querySelector('[data-label]');

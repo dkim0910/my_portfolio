@@ -22,6 +22,6 @@ A few of the projects you'll find on the site:
 ## Get in touch
 
 - **Website:** [nelera.net](https://nelera.net)
-- **Email:** hello+contact@nelera.net
+- **Email:** contact@nelera.net
 - **LinkedIn:** [Daniel Kim](https://www.linkedin.com/in/daniel-kim-6991882b3/)
 - **GitHub:** [dkim0910](https://github.com/dkim0910)
